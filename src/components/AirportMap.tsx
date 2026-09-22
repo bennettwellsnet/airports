@@ -4,12 +4,27 @@ import {
   MapContainer,
   Marker,
   Popup,
-  TileLayer,
   useMap,
 } from 'react-leaflet';
 import L from 'leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import '@maplibre/maplibre-gl-leaflet';
 import { TYPE_LABELS, type Airport, type LatLng } from '../types';
+
+/** CARTO raster tiles watermark every request that lacks an API key. */
+const BASEMAP_STYLE = 'https://tiles.openfreemap.org/styles/bright';
+
+function Basemap() {
+  const map = useMap();
+  useEffect(() => {
+    const layer = L.maplibreGL({ style: BASEMAP_STYLE }).addTo(map);
+    return () => {
+      if (map.hasLayer(layer)) map.removeLayer(layer);
+    };
+  }, [map]);
+  return null;
+}
 
 const airportIcon = L.divIcon({
   className: 'ap-marker',
@@ -155,14 +170,13 @@ export default function AirportMap({
       <MapContainer
         center={[39.5, -98]}
         zoom={4}
+        minZoom={3}
+        maxZoom={18}
         scrollWheelZoom
         className="h-full w-full"
         style={{ background: '#dce6f0' }}
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-        />
+        <Basemap />
         <FitBounds
           airports={airports}
           conusOnly={conusOnly}
